@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Insurance Discovery — Eau Claire Partners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#FAFAF8;--surf:#FFFFFF;--border:#E2DFD8;--borderDk:#C8C4BC;
+  --txt:#1A1A1A;--txt2:#444;--txt3:#777;
+  --gold:#B8973A;--goldbg:#FAF6EC;--goldbr:#E8D9A0;
+  --teal:#1A6A7A;--tealbg:#F0F8FA;--tealbr:#9DD0DC;
+  --grn:#1A7A4E;--grnbg:#F0FAF5;--grnbr:#9DE0BC;
+  --red:#C0392B;--redbg:#FDF3F2;--redbr:#F0BABA;
+  --purp:#5B3A8A;--purpbg:#F6F3FB;--purpbr:#C8B8E8;
+}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-size:16px;}
+body{min-height:100vh;min-height:-webkit-fill-available;}
+.shell{min-height:100vh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:0 20px;}
+
+/* HEADER */
+.wiz-hdr{padding:20px 0 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);display:block;margin-bottom:2px;}
+.logo-name{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;}
+.hdr-step{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--txt3);}
+
+/* PROGRESS */
+.prog-wrap{margin:16px 0 0;height:4px;background:var(--border);border-radius:2px;overflow:hidden;flex-shrink:0;}
+.prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s ease;}
+
+/* SCREENS */
+.screen{display:none;flex:1;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* WELCOME */
+.welcome-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 0 20px;}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--goldbg);border:1px solid var(--goldbr);border-radius:20px;padding:5px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:20px;font-weight:500;}
+.welcome-h1{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;line-height:1.22;margin-bottom:14px;}
+.welcome-desc{font-size:15px;color:var(--txt2);line-height:1.65;margin-bottom:24px;}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px;}
+.pill{background:var(--surf);border:1px solid var(--border);border-radius:20px;padding:6px 13px;font-size:13px;color:var(--txt2);}
+.privacy-note{font-size:12px;color:var(--txt3);display:flex;align-items:flex-start;gap:7px;margin-top:14px;line-height:1.5;}
+
+/* SLIDE AREA */
+.slide-area{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:28px 0 12px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.q-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin-bottom:10px;font-weight:500;}
+.q-text{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;line-height:1.28;margin-bottom:8px;}
+.q-hint{font-size:14px;color:var(--txt3);line-height:1.6;margin-bottom:22px;}
+
+/* OPTION CARDS */
+.opt-list{display:flex;flex-direction:column;gap:9px;margin-bottom:20px;}
+.opt-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:20px;}
+.opt-card{background:var(--surf);border:2px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color .15s,background .15s;user-select:none;}
+.opt-card:active{background:var(--goldbg);}
+.opt-card.selected{border-color:var(--gold);background:var(--goldbg);}
+.opt-card.sel-teal{border-color:var(--teal);background:var(--tealbg);}
+.opt-icon{font-size:22px;width:30px;text-align:center;flex-shrink:0;}
+.opt-text{flex:1;}
+.opt-label{font-size:15px;font-weight:600;color:var(--txt);line-height:1.3;}
+.opt-sub{font-size:12px;color:var(--txt3);margin-top:2px;}
+.opt-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.opt-card.selected .opt-check{background:var(--gold);border-color:var(--gold);}
+.opt-card.sel-teal .opt-check{background:var(--teal);border-color:var(--teal);}
+.check-dot{width:8px;height:8px;background:#fff;border-radius:50%;display:none;}
+.opt-card.selected .check-dot,.opt-card.sel-teal .check-dot{display:block;}
+.opt-compact{background:var(--surf);border:2px solid var(--border);border-radius:12px;padding:14px 10px;cursor:pointer;text-align:center;transition:border-color .15s,background .15s;user-select:none;}
+.opt-compact.selected{border-color:var(--gold);background:var(--goldbg);color:var(--gold);}
+.opt-compact .opt-icon{display:block;font-size:22px;margin-bottom:6px;width:auto;}
+.opt-compact .opt-label{font-size:14px;font-weight:600;color:inherit;}
+
+/* SLIDER */
+.slider-display{font-family:'Playfair Display',serif;font-size:38px;font-weight:700;color:var(--gold);margin-bottom:4px;}
+.slider-sub{font-size:13px;color:var(--txt3);margin-bottom:20px;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;background:var(--border);border-radius:3px;outline:none;cursor:pointer;margin-bottom:10px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;background:var(--gold);border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(184,151,58,.3);cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;background:var(--gold);border-radius:50%;border:3px solid #fff;}
+.slider-ticks{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txt3);margin-bottom:20px;}
+
+/* TEXT INPUT */
+.txt-input{width:100%;background:var(--surf);border:2px solid var(--border);border-radius:10px;padding:14px 16px;font-size:18px;color:var(--txt);font-family:'Inter',system-ui,sans-serif;outline:none;transition:border-color .15s;-webkit-appearance:none;}
+.txt-input:focus{border-color:var(--gold);}
+.txt-input::placeholder{color:var(--txt3);}
+.inp-prefix{position:relative;margin-bottom:20px;}
+.inp-sym{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--txt3);pointer-events:none;}
+.inp-prefix .txt-input{padding-left:34px;}
+
+/* MULTI SELECT */
+.multi-hint{font-size:12px;color:var(--txt3);margin-bottom:14px;font-style:italic;}
+
+/* BUTTONS */
+.btn-primary{background:var(--gold);color:#fff;border:none;border-radius:12px;padding:16px 24px;font-size:16px;font-weight:600;cursor:pointer;font-family:'Inter',system-ui,sans-serif;width:100%;transition:opacity .15s;touch-action:manipulation;}
+.btn-primary:active{opacity:.85;}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+.btn-back{width:52px;height:52px;background:var(--surf);border:2px solid var(--border);border-radius:12px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--txt3);flex-shrink:0;touch-action:manipulation;}
+.btn-back:active{background:var(--bg);}
+.nav-row{display:flex;gap:10px;align-items:center;padding:12px 0 32px;flex-shrink:0;}
+.nav-row .btn-primary{flex:1;}
+
+/* CONSENT MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;align-items:flex-end;justify-content:center;}
+.modal-ov.active{display:flex;}
+.modal-box{background:var(--surf);border-radius:18px 18px 0 0;padding:28px 24px 36px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.modal-eyebrow{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin-bottom:8px;font-weight:500;}
+.modal-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;margin-bottom:14px;line-height:1.25;}
+.modal-sec{margin-bottom:14px;padding:12px 14px;background:var(--bg);border-radius:8px;border-left:3px solid var(--gold);}
+.modal-sec-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:5px;font-weight:500;}
+.modal-sec-text{font-size:12px;color:var(--txt2);line-height:1.6;}
+.consent-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px;padding:14px;background:var(--goldbg);border:1px solid var(--goldbr);border-radius:10px;cursor:pointer;}
+.consent-chk{width:22px;height:22px;border-radius:5px;border:2px solid var(--gold);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;background:#fff;transition:all .15s;}
+.consent-chk.checked{background:var(--gold);border-color:var(--gold);}
+.consent-chk-mark{color:#fff;font-size:13px;font-weight:700;display:none;}
+.consent-chk.checked .consent-chk-mark{display:block;}
+.consent-text{font-size:13px;color:var(--txt2);line-height:1.55;}
+
+/* SECTION TRANSITION SLIDE */
+.sec-transition{padding:32px 0 24px;flex:1;display:flex;flex-direction:column;justify-content:center;}
+.sec-icon{font-size:48px;margin-bottom:16px;}
+.sec-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:10px;}
+.sec-body{font-size:15px;color:var(--txt2);line-height:1.65;margin-bottom:28px;}
+.sec-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px;}
+.sec-tag{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;}
+
+/* RESULT SCREEN */
+.result-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 0 0;}
+.result-hero{text-align:center;padding:20px 0 20px;}
+.result-icon{font-size:48px;margin-bottom:12px;}
+.result-title{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:8px;}
+.result-sub{font-size:14px;color:var(--txt2);line-height:1.6;max-width:340px;margin:0 auto;}
+
+/* RESULT CARDS */
+.r-card{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px;}
+.r-card-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--txt3);margin-bottom:12px;}
+.r-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
+.r-row:last-child{border-bottom:none;}
+.r-lbl{font-size:14px;color:var(--txt2);flex:1;}
+.r-lbl-sub{font-size:11px;color:var(--txt3);margin-top:2px;}
+.r-val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;text-align:right;}
+.r-val.gold{color:var(--gold);}
+.r-val.teal{color:var(--teal);}
+.r-val.grn{color:var(--grn);}
+.r-val.red{color:var(--red);}
+.r-val.purp{color:var(--purp);}
+
+/* COVERAGE BOX */
+.cov-box{border-radius:12px;padding:20px;margin-bottom:12px;text-align:center;}
+.cov-box-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.14em;font-weight:500;margin-bottom:8px;}
+.cov-box-val{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;line-height:1;}
+.cov-box-sub{font-size:12px;margin-top:6px;}
+.cov-life{background:var(--goldbg);border:1px solid var(--goldbr);}
+.cov-life .cov-box-lbl{color:var(--gold);}
+.cov-life .cov-box-val{color:var(--gold);}
+.cov-life .cov-box-sub{color:#7A5F10;}
+.cov-ci{background:var(--redbg);border:1px solid var(--redbr);}
+.cov-ci .cov-box-lbl{color:var(--red);}
+.cov-ci .cov-box-val{color:var(--red);}
+.cov-ci .cov-box-sub{color:#8B2A20;}
+.cov-dis{background:var(--tealbg);border:1px solid var(--tealbr);}
+.cov-dis .cov-box-lbl{color:var(--teal);}
+.cov-dis .cov-box-val{color:var(--teal);}
+.cov-dis .cov-box-sub{color:var(--teal);}
+
+/* INSIGHT */
+.insight{border-radius:10px;padding:13px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;}
+.i-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.i-text{font-size:13px;line-height:1.6;}
+.i-title{font-weight:600;margin-bottom:2px;font-size:12px;}
+.ins-gold{background:var(--goldbg);border:1px solid var(--goldbr);color:#7A5F10;}
+.ins-teal{background:var(--tealbg);border:1px solid var(--tealbr);color:var(--teal);}
+.ins-grn{background:var(--grnbg);border:1px solid var(--grnbr);color:var(--grn);}
+.ins-purp{background:var(--purpbg);border:1px solid var(--purpbr);color:var(--purp);}
+.ins-red{background:var(--redbg);border:1px solid var(--redbr);color:var(--red);}
+
+/* CTA */
+.cta-card{background:linear-gradient(135deg,#1A6A7A 0%,#1A4050 100%);border-radius:14px;padding:24px;text-align:center;margin-bottom:14px;}
+.cta-h3{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:8px;}
+.cta-p{font-size:14px;color:rgba(255,255,255,.8);margin-bottom:20px;line-height:1.6;}
+.cta-p strong{color:#fff;}
+.btn-cta{background:#fff;color:var(--teal);border:none;border-radius:10px;padding:15px 20px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',system-ui,sans-serif;width:100%;touch-action:manipulation;margin-bottom:10px;display:block;}
+
+/* EXPORT */
+.export-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.btn-export{border:none;border-radius:12px;padding:14px 12px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',system-ui,sans-serif;width:100%;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:5px;transition:opacity .15s;}
+.btn-export:active{opacity:.82;}
+.btn-export-icon{font-size:22px;}
+.btn-export-label{font-size:13px;font-weight:600;}
+.btn-export-sub{font-size:11px;font-weight:400;opacity:.75;}
+.btn-pdf{background:var(--redbg);color:var(--red);border:1px solid var(--redbr);}
+.btn-email{background:var(--tealbg);color:var(--teal);border:1px solid var(--tealbr);}
+
+/* DISCLAIMER */
+.disclaimer{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+.disclaimer-title{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--txt3);margin-bottom:8px;font-weight:500;}
+.disclaimer-text{font-size:11px;color:var(--txt3);line-height:1.7;}
+.disclaimer-text p{margin-bottom:6px;}
+.disclaimer-text p:last-child{margin-bottom:0;}
+
+/* FOOTER */
+.footer-note{text-align:center;font-size:11px;color:var(--txt3);padding-bottom:32px;line-height:1.65;}
+
+/* PRINT */
+@media print{
+  .no-print{display:none!important;}
+  body{background:#fff;}
+  .shell{max-width:100%;padding:0 24px;}
+  .screen{display:flex!important;}
+  #screen-welcome,#screen-consent,#screen-quiz,#screen-section{display:none!important;}
+  #screen-result{display:block!important;}
+  .result-body{overflow:visible;}
+  .export-row,.nav-row,.btn-back,.cta-card{display:none!important;}
+  .cov-box,.r-card,.insight,.disclaimer{break-inside:avoid;page-break-inside:avoid;}
+}
+@media(max-width:380px){
+  .welcome-h1{font-size:24px;}
+  .q-text{font-size:20px;}
+  .slider-display{font-size:30px;}
+  .export-row{grid-template-columns:1fr;}
+  .cov-box-val{font-size:26px;}
+}
+</style>
+</head>
+<body>
+
+<!-- CONSENT MODAL -->
+<div id="consent-modal" class="modal-ov active">
+  <div class="modal-box">
+    <div class="modal-eyebrow">Before You Begin</div>
+    <div class="modal-title">Important Disclosures</div>
+    <div class="modal-sec">
+      <div class="modal-sec-title">Not Insurance Advice</div>
+      <div class="modal-sec-text">This tool generates educational estimates only. It does not constitute a formal insurance needs analysis, a binding offer of insurance, or personalized financial advice. Coverage recommendations require a complete application and insurer underwriting.</div>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-sec-title">No Advisor-Client Relationship</div>
+      <div class="modal-sec-text">Completing this tool does not create an advisor-client relationship. Suitability of any insurance product can only be determined through a formal discovery process with a licensed advisor.</div>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-sec-title">Privacy</div>
+      <div class="modal-sec-text">All information you enter runs entirely within your browser. Nothing is transmitted to or stored by Eau Claire Partners through this tool. If you choose to email your results, that email is sent through your own mail application.</div>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-sec-title">Accuracy</div>
+      <div class="modal-sec-text">Results are based solely on the values you enter. Actual coverage needs, premiums, and eligibility depend on your full financial picture, health history, and insurer underwriting criteria.</div>
+    </div>
+    <div class="consent-row" id="consent-row" onclick="toggleConsent()">
+      <div class="consent-chk" id="consent-chk"><span class="consent-chk-mark">✓</span></div>
+      <div class="consent-text"><strong>I understand and agree.</strong> This tool is for educational purposes only and does not constitute insurance advice or create an advisor-client relationship.</div>
+    </div>
+    <button class="btn-primary" id="consent-btn" onclick="acceptConsent()" disabled>Continue →</button>
+    <div style="text-align:center;margin-top:12px;font-size:11px;color:var(--txt3)">Eau Claire Partners · Licensed across all Canadian provinces</div>
+  </div>
+</div>
+
+<!-- WELCOME -->
+<div id="screen-welcome" class="screen shell active">
+  <div class="wiz-hdr">
+    <div><span class="logo-sub">Eau Claire Partners</span><div class="logo-name">Insurance Discovery</div></div>
+  </div>
+  <div class="welcome-body">
+    <div class="badge">⏱ About 4 minutes</div>
+    <h1 class="welcome-h1">Let's find your coverage gaps.</h1>
+    <p class="welcome-desc">Answer a few questions about your life, income, and family. We'll calculate how much life, critical illness, and disability coverage makes sense for your situation — and why.</p>
+    <div class="pills">
+      <div class="pill">📱 Mobile friendly</div>
+      <div class="pill">🔒 Stays on your device</div>
+      <div class="pill">🇨🇦 Built for Canadians</div>
+      <div class="pill">📄 Send results as PDF</div>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">Get Started →</button>
+    <div class="privacy-note"><span>🔒</span><span>Nothing you enter is saved or sent anywhere. This tool runs entirely on your device.</span></div>
+  </div>
+</div>
+
+<!-- SECTION TRANSITION -->
+<div id="screen-section" class="screen shell">
+  <div class="wiz-hdr">
+    <div><span class="logo-sub">Eau Claire Partners</span><div class="logo-name">Insurance Discovery</div></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="sec-prog" style="width:0%"></div></div>
+  <div class="sec-transition">
+    <div class="sec-icon" id="sec-icon">❤️</div>
+    <div class="sec-title" id="sec-title"></div>
+    <div class="sec-body" id="sec-body"></div>
+    <div class="sec-tags" id="sec-tags"></div>
+    <button class="btn-primary" onclick="leaveSectionScreen()">Continue →</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen shell">
+  <div class="wiz-hdr">
+    <div><span class="logo-sub">Eau Claire Partners</span><div class="logo-name">Insurance Discovery</div></div>
+    <div class="hdr-step" id="step-counter"></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog-bar" style="width:0%"></div></div>
+  <div class="slide-area" id="slide-area"></div>
+  <div class="nav-row no-print">
+    <button class="btn-back" onclick="goBack()">←</button>
+    <button class="btn-primary" id="btn-next" onclick="goNext()">Continue →</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen shell">
+  <div class="wiz-hdr no-print">
+    <div><span class="logo-sub">Eau Claire Partners</span><div class="logo-name">Your Results</div></div>
+  </div>
+  <div class="result-body" id="result-body"></div>
+</div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────────────
+var answers = {};
+var stepIndex = 0;
+var consentGiven = false;
+var RESULTS = {};
+var sectionPending = null;
+
+// ── QUESTIONS ─────────────────────────────────────────────────────────────
+var SECTIONS = {
+  about:   { icon:'👤', title:'About You',         body:'First, let\'s understand your household. This shapes everything — how much coverage your family needs and what type of plan makes the most sense.',   tags:[{t:'Quick',c:'var(--goldbg)',bc:'var(--goldbr)',tc:'var(--gold)'}] },
+  income:  { icon:'💵', title:'Your Income',        body:'Your income is your most important financial asset. All three types of insurance exist to protect it in different ways.',                             tags:[{t:'Life Insurance',c:'var(--goldbg)',bc:'var(--goldbr)',tc:'var(--gold)'},{t:'Critical Illness',c:'var(--redbg)',bc:'var(--redbr)',tc:'var(--red)'},{t:'Disability',c:'var(--tealbg)',bc:'var(--tealbr)',tc:'var(--teal)'}] },
+  life:    { icon:'❤️',  title:'Life Insurance',     body:'Life insurance replaces your income and covers your debts and family obligations if you pass away. We use the DIME method — Debt, Income, Mortgage, Education — for a clear, defensible number.',  tags:[{t:'DIME Method',c:'var(--goldbg)',bc:'var(--goldbr)',tc:'var(--gold)'}] },
+  ci:      { icon:'🛡️', title:'Critical Illness',   body:'1 in 2 Canadians will be diagnosed with cancer or have a heart attack. CI pays a tax-free lump sum when you\'re diagnosed — so you can focus on recovery, not money.',                tags:[{t:'1 in 2 Canadians',c:'var(--redbg)',bc:'var(--redbr)',tc:'var(--red)'}] },
+  disability:{ icon:'🦽', title:'Disability Insurance', body:'1 in 3 Canadians experience a disability lasting 90+ days before retirement. DI replaces your monthly income when illness or injury prevents you from working.',         tags:[{t:'1 in 3 Canadians',c:'var(--tealbg)',bc:'var(--tealbr)',tc:'var(--teal)'}] },
+};
+
+var QUESTIONS = [
+  // ── ABOUT YOU ──
+  { id:'province', section:'about', eyebrow:'Where You Live', q:'Which province do you live in?', hint:'Insurance regulations and tax rules vary by province.', type:'grid',
+    options:[{icon:'🏔️',label:'BC'},{icon:'🌾',label:'Alberta'},{icon:'🌻',label:'Saskatchewan'},{icon:'🦬',label:'Manitoba'},{icon:'🍁',label:'Ontario'},{icon:'⚜️',label:'Quebec'},{icon:'🇨🇦',label:'Other'}] },
+  { id:'situation', section:'about', eyebrow:'Your Household', q:'What best describes your household?', hint:'This shapes your protection needs significantly.', type:'options',
+    options:[{icon:'🧍',label:'Single',sub:'Just me'},{icon:'👫',label:'Couple',sub:'Partner, no kids'},{icon:'👨‍👩‍👧',label:'Family',sub:'Partner + children'},{icon:'👩‍👧',label:'Single Parent',sub:'Me + children'}] },
+  { id:'age', section:'about', eyebrow:'Your Age', q:'How old are you?', hint:'Age affects insurance premiums and how many years of income protection you need.', type:'options',
+    options:[{icon:'🌱',label:'Under 30'},{icon:'📈',label:'30–39'},{icon:'🏗️',label:'40–49'},{icon:'🏁',label:'50–59'},{icon:'🌅',label:'60+'}] },
+  { id:'num_children', section:'about', eyebrow:'Children', q:'How many dependent children do you have?', type:'options',
+    options:[{icon:'0️⃣',label:'None'},{icon:'1️⃣',label:'1 child'},{icon:'2️⃣',label:'2 children'},{icon:'3️⃣',label:'3 children'},{icon:'4️⃣',label:'4 or more'}] },
+  { id:'health', section:'about', eyebrow:'Your Health', q:'How would you describe your overall health?', hint:'Insurers classify applicants — this gives us a realistic coverage picture.', type:'options',
+    options:[{icon:'💪',label:'Excellent',sub:'Non-smoker, no conditions'},{icon:'😊',label:'Good',sub:'Minor conditions, managed'},{icon:'😐',label:'Fair',sub:'Some ongoing health issues'},{icon:'😟',label:'Poor',sub:'Significant health history'}] },
+
+  // ── INCOME ──
+  { id:'income', section:'income', eyebrow:'Your Monthly Take-Home', q:'What is your household\'s monthly take-home pay?', hint:'After tax — what actually lands in your bank account each month.', type:'slider', min:1000, max:20000, step:500, def:5000, ticks:['$1K','$5K','$10K','$15K','$20K+'], unit:'month' },
+  { id:'spouse_income', section:'income', eyebrow:'Partner\'s Income', q:'Does your partner have their own income?', hint:'If your income stopped, would your family still have some cash flow?', type:'options',
+    options:[{icon:'❌',label:'No partner income',sub:'Single income household'},{icon:'💵',label:'Under $3,000/mo',sub:'Partial support'},{icon:'💰',label:'$3,000–$6,000/mo',sub:'Meaningful contribution'},{icon:'🏦',label:'Over $6,000/mo',sub:'Strong second income'}],
+    skip: function(a){ return a.situation === 'Single'; } },
+  { id:'employment', section:'income', eyebrow:'How You Earn', q:'What is your employment type?', hint:'This affects what disability coverage you can qualify for.', type:'options',
+    options:[{icon:'🏢',label:'Salaried Employee',sub:'Fixed pay, employer benefits'},{icon:'⏱️',label:'Hourly / Part-time',sub:'Variable income'},{icon:'💼',label:'Self-Employed',sub:'Business owner or contractor'},{icon:'👔',label:'Professional',sub:'Doctor, lawyer, accountant'}] },
+  { id:'group_benefits', section:'income', eyebrow:'Employer Benefits', q:'Does your employer provide any group insurance benefits?', hint:'Group life and disability through work affects how much personal coverage you need.', type:'options',
+    options:[{icon:'✅',label:'Yes — comprehensive',sub:'Life, LTD, health & dental'},{icon:'🔶',label:'Yes — basic only',sub:'Some coverage, limited amounts'},{icon:'❌',label:'No',sub:'No employer coverage'},{icon:'🤔',label:'Not sure',sub:'Need to check'}] },
+
+  // ── LIFE INSURANCE (DIME) ──
+  { id:'debt_total', section:'life', eyebrow:'D — Debt', q:'What is your total non-mortgage debt?', hint:'Credit cards, car loans, student loans, lines of credit. Your life insurance should clear these so your family inherits zero debt.', type:'slider', min:0, max:200000, step:2500, def:20000, ticks:['$0','$50K','$100K','$200K'], unit:'total' },
+  { id:'income_years', section:'life', eyebrow:'I — Income Replacement', q:'How many years of income should your family be protected for?', hint:'Think about how long until your youngest child is independent, or your mortgage is paid off.', type:'slider', min:5, max:35, step:1, def:20, ticks:['5 yrs','15 yrs','25 yrs','35 yrs'], unit:'years' },
+  { id:'mortgage', section:'life', eyebrow:'M — Mortgage', q:'What is your remaining mortgage balance?', hint:'Your family should be able to stay in their home. This amount gets added to your coverage need.', type:'slider', min:0, max:1500000, step:25000, def:400000, ticks:['$0','$500K','$1M','$1.5M'], unit:'total' },
+  { id:'education_cost', section:'life', eyebrow:'E — Education', q:'Estimated post-secondary cost per child?', hint:'Canadian 4-year university including tuition and living costs averages $80,000–$100,000. This gets multiplied by your number of children.', type:'slider', min:0, max:150000, step:5000, def:80000, ticks:['$0','$50K','$100K','$150K'], unit:'per child',
+    skip: function(a){ return a.num_children === 'None'; } },
+  { id:'existing_life', section:'life', eyebrow:'Existing Coverage', q:'Do you currently have any life insurance?', hint:'Include group coverage through work and any personal policies.', type:'options',
+    options:[{icon:'❌',label:'None',sub:'No coverage at all'},{icon:'💵',label:'Under $250K',sub:'Basic coverage'},{icon:'💰',label:'$250K–$500K',sub:'Some coverage'},{icon:'🏦',label:'$500K–$1M',sub:'Good coverage'},{icon:'✅',label:'Over $1M',sub:'Strong coverage'}] },
+
+  // ── CRITICAL ILLNESS ──
+  { id:'ci_recovery', section:'ci', eyebrow:'Recovery Timeline', q:'If you had a serious illness, how long do you think recovery would take?', hint:'Cancer treatment typically runs 6–18 months. Heart attack recovery is often 3–6 months.', type:'options',
+    options:[{icon:'📅',label:'3 months',sub:'Short recovery'},{icon:'🗓️',label:'6 months',sub:'Moderate — most common'},{icon:'📆',label:'12 months',sub:'Extended recovery'},{icon:'⏳',label:'24+ months',sub:'Severe or life-altering'}] },
+  { id:'ci_medical_costs', section:'ci', eyebrow:'Medical Expenses', q:'Estimate out-of-pocket medical costs during treatment.', hint:'Drugs, travel to specialists, home care, and equipment. Some cancer drugs alone cost $50,000+.', type:'slider', min:0, max:100000, step:2500, def:15000, ticks:['$0','$25K','$50K','$100K'], unit:'total' },
+  { id:'ci_monthly_fixed', section:'ci', eyebrow:'Fixed Monthly Costs', q:'What are your total fixed monthly obligations?', hint:'Mortgage/rent + debt payments + essential living costs. These keep going even if your income stops.', type:'slider', min:500, max:8000, step:250, def:3000, ticks:['$500','$2K','$5K','$8K'], unit:'month' },
+  { id:'emergency_fund', section:'ci', eyebrow:'Your Safety Net', q:'How much do you have in accessible emergency savings?', hint:'TFSA, HISA, savings accounts. This reduces how much CI coverage you need.', type:'slider', min:0, max:100000, step:2500, def:5000, ticks:['$0','$25K','$50K','$100K'], unit:'total' },
+  { id:'existing_ci', section:'ci', eyebrow:'Existing CI Coverage', q:'Do you currently have any critical illness insurance?', type:'options',
+    options:[{icon:'❌',label:'None',sub:'No CI coverage'},{icon:'🔶',label:'Some through work',sub:'Group plan CI benefit'},{icon:'✅',label:'Yes — personal policy',sub:'Individual CI coverage'},{icon:'🤔',label:'Not sure',sub:'Need to check my benefits'}] },
+
+  // ── DISABILITY ──
+  { id:'dis_group', section:'disability', eyebrow:'Group Disability', q:'Does your employer provide long-term disability coverage?', hint:'Most group LTD plans pay 60-70% of gross income — and the benefit is taxable if your employer pays the premium.', type:'options',
+    options:[{icon:'✅',label:'Yes — LTD included',sub:'Group long-term disability'},{icon:'🔶',label:'Short-term only',sub:'STD but no LTD'},{icon:'❌',label:'No',sub:'No employer DI'},{icon:'🤔',label:'Not sure',sub:'Need to verify'}] },
+  { id:'dis_monthly_obligations', section:'disability', eyebrow:'Monthly Must-Pays', q:'What are your total essential monthly expenses?', hint:'Mortgage/rent, debt payments, food, utilities, insurance premiums. The bare minimum your household needs each month.', type:'slider', min:500, max:10000, step:250, def:3500, ticks:['$500','$2.5K','$5K','$10K'], unit:'month' },
+  { id:'elim_period', section:'disability', eyebrow:'Emergency Runway', q:'How long could you cover your expenses from savings before you\'d be in trouble?', hint:'This determines the ideal elimination period — how long before DI benefits start.', type:'options',
+    options:[{icon:'⚡',label:'Less than 1 month',sub:'Little to no savings'},{icon:'📅',label:'1–3 months',sub:'Some savings buffer'},{icon:'🗓️',label:'3–6 months',sub:'Solid emergency fund'},{icon:'🏦',label:'6+ months',sub:'Well-funded reserve'}] },
+  { id:'dis_def', section:'disability', eyebrow:'Coverage Definition', q:'What level of disability coverage definition do you want?', hint:'"Own occupation" is the gold standard — you receive benefits if you can\'t do YOUR specific job, even if you could work in another field.', type:'options',
+    options:[{icon:'⭐',label:'Own Occupation',sub:'Best — pays if you can\'t do your job'},{icon:'📋',label:'Regular Occupation',sub:'Mid-tier — standard for most'},{icon:'💼',label:'Any Occupation',sub:'Most restrictive — lowest cost'}] },
+];
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function fmt(n){ if(isNaN(n)||n===null||n===undefined)return '$0'; return '$'+Math.round(n).toLocaleString('en-CA'); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function V(id){ return parseFloat(document.getElementById(id).value)||0; }
+
+function getVisible(){
+  return QUESTIONS.filter(function(q){ return !q.skip||!q.skip(answers); });
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── CONSENT ───────────────────────────────────────────────────────────────
+function toggleConsent(){
+  consentGiven=!consentGiven;
+  var chk=document.getElementById('consent-chk');
+  var btn=document.getElementById('consent-btn');
+  if(consentGiven){chk.classList.add('checked');btn.disabled=false;}
+  else{chk.classList.remove('checked');btn.disabled=true;}
+}
+function acceptConsent(){
+  if(!consentGiven)return;
+  document.getElementById('consent-modal').classList.remove('active');
+}
+
+// ── SECTION TRANSITIONS ───────────────────────────────────────────────────
+var lastSection = null;
+
+function showSectionScreen(sectionKey, afterFn){
+  var sec = SECTIONS[sectionKey];
+  if(!sec) { afterFn(); return; }
+  sectionPending = afterFn;
+  document.getElementById('sec-icon').textContent = sec.icon;
+  document.getElementById('sec-title').textContent = sec.title;
+  document.getElementById('sec-body').textContent = sec.body;
+  var tagsEl = document.getElementById('sec-tags');
+  tagsEl.innerHTML = sec.tags.map(function(t){
+    return '<span class="sec-tag" style="background:'+t.c+';border:1px solid '+t.bc+';color:'+t.tc+'">'+t.t+'</span>';
+  }).join('');
+  // Update progress
+  var visible = getVisible();
+  var pct = visible.length > 0 ? (stepIndex / visible.length * 100) : 0;
+  document.getElementById('sec-prog').style.width = pct + '%';
+  showScreen('screen-section');
+}
+
+function leaveSectionScreen(){
+  if(sectionPending){ sectionPending(); sectionPending=null; }
+}
+
+// ── QUIZ NAV ──────────────────────────────────────────────────────────────
+function startQuiz(){ stepIndex=0; renderStep(); }
+
+function goBack(){
+  if(stepIndex===0){ showScreen('screen-welcome'); return; }
+  stepIndex--;
+  renderStep();
+}
+
+function goNext(){
+  var visible=getVisible();
+  var q=visible[stepIndex];
+  if(q.type==='slider'){
+    var sl=document.getElementById('range-input');
+    if(sl) answers[q.id]=parseInt(sl.value,10);
+  }
+  if(stepIndex<visible.length-1){
+    stepIndex++;
+    var nextQ=visible[stepIndex];
+    if(nextQ.section!==q.section && nextQ.section!==lastSection){
+      lastSection=nextQ.section;
+      showSectionScreen(nextQ.section, function(){ renderStep(); showScreen('screen-quiz'); });
+    } else {
+      renderStep();
+    }
+  } else {
+    showResults();
+  }
+}
+
+function canProceed(){
+  var visible=getVisible();
+  var q=visible[stepIndex];
+  if(!q) return false;
+  if(q.type==='slider') return true;
+  if(q.type==='multi') return answers[q.id]&&answers[q.id].length>0;
+  return !!answers[q.id];
+}
+
+function updateNextBtn(){
+  var btn=document.getElementById('btn-next');
+  var visible=getVisible();
+  var isLast=stepIndex===visible.length-1;
+  btn.disabled=!canProceed();
+  btn.textContent=isLast?'See My Results →':'Continue →';
+}
+
+function renderStep(){
+  var visible=getVisible();
+  var q=visible[stepIndex];
+  var total=visible.length;
+  document.getElementById('step-counter').textContent=(stepIndex+1)+' / '+total;
+  document.getElementById('prog-bar').style.width=(stepIndex/total*100)+'%';
+  var area=document.getElementById('slide-area');
+  area.innerHTML=buildSlide(q);
+  area.scrollTop=0;
+
+  if(q.type==='slider'){
+    var sl=document.getElementById('range-input');
+    var disp=document.getElementById('slider-display');
+    var initVal=answers[q.id]!==undefined?answers[q.id]:q.def;
+    sl.value=initVal;
+    disp.textContent=formatSlider(q,initVal);
+    sl.addEventListener('input',function(){
+      answers[q.id]=parseInt(this.value,10);
+      disp.textContent=formatSlider(q,this.value);
+    });
+  }
+
+  if(q.type==='multi'){
+    area.querySelectorAll('.opt-card').forEach(function(card){
+      card.addEventListener('click',function(){
+        var id=this.dataset.id;
+        var cur=answers[q.id]||[];
+        if(id==='none'){cur=['none'];}
+        else{cur=cur.filter(function(v){return v!=='none';});var idx=cur.indexOf(id);if(idx>=0)cur.splice(idx,1);else cur.push(id);}
+        answers[q.id]=cur;
+        area.querySelectorAll('.opt-card').forEach(function(c){
+          var cid=c.dataset.id; var sel=cur.indexOf(cid)>=0;
+          c.classList.toggle('sel-teal',sel);
+          var dot=c.querySelector('.check-dot');var chk=c.querySelector('.opt-check');
+          if(dot)dot.style.display=sel?'block':'none';
+          if(chk){chk.style.background=sel?'var(--teal)':'';chk.style.borderColor=sel?'var(--teal)':'';}
+        });
+        updateNextBtn();
+      });
+    });
+  }
+
+  if(q.type==='options'||q.type==='grid'){
+    area.querySelectorAll('.opt-card,.opt-compact').forEach(function(card){
+      card.addEventListener('click',function(){
+        var val=this.dataset.val;
+        answers[q.id]=val;
+        area.querySelectorAll('.opt-card,.opt-compact').forEach(function(c){
+          c.classList.remove('selected');
+          var dot=c.querySelector('.check-dot');var chk=c.querySelector('.opt-check');
+          if(dot)dot.style.display='none';
+          if(chk){chk.style.background='';chk.style.borderColor='';}
+        });
+        this.classList.add('selected');
+        var dot2=this.querySelector('.check-dot');var chk2=this.querySelector('.opt-check');
+        if(dot2)dot2.style.display='block';
+        if(chk2){chk2.style.background='var(--gold)';chk2.style.borderColor='var(--gold)';}
+        updateNextBtn();
+        setTimeout(function(){if(canProceed())goNext();},220);
+      });
+    });
+  }
+
+  showScreen('screen-quiz');
+  updateNextBtn();
+}
+
+function formatSlider(q,val){
+  val=parseFloat(val)||0;
+  if(q.unit==='month') return fmt(val)+'/mo';
+  if(q.unit==='years') return val+' years';
+  if(q.unit==='per child') return fmt(val)+' per child';
+  return fmt(val);
+}
+
+function buildSlide(q){
+  var h='<div class="q-eyebrow">'+esc(q.eyebrow)+'</div>';
+  h+='<div class="q-text">'+esc(q.q)+'</div>';
+  if(q.hint) h+='<div class="q-hint">'+esc(q.hint)+'</div>';
+
+  if(q.type==='options'){
+    h+='<div class="opt-list">';
+    q.options.forEach(function(o){
+      var sel=answers[q.id]===o.label;
+      h+='<div class="opt-card'+(sel?' selected':'')+'" data-val="'+esc(o.label)+'">';
+      if(o.icon) h+='<div class="opt-icon">'+o.icon+'</div>';
+      h+='<div class="opt-text"><div class="opt-label">'+esc(o.label)+'</div>';
+      if(o.sub) h+='<div class="opt-sub">'+esc(o.sub)+'</div>';
+      h+='</div><div class="opt-check" style="'+(sel?'background:var(--gold);border-color:var(--gold)':'')+'"><div class="check-dot" style="display:'+(sel?'block':'none')+'"></div></div></div>';
+    });
+    h+='</div>';
+  }
+
+  if(q.type==='grid'){
+    h+='<div class="opt-grid-2">';
+    q.options.forEach(function(o){
+      var sel=answers[q.id]===o.label;
+      h+='<div class="opt-compact'+(sel?' selected':'')+'" data-val="'+esc(o.label)+'">';
+      h+='<span class="opt-icon">'+o.icon+'</span><div class="opt-label">'+esc(o.label)+'</div></div>';
+    });
+    h+='</div>';
+  }
+
+  if(q.type==='slider'){
+    var val=answers[q.id]!==undefined?answers[q.id]:q.def;
+    h+='<div class="slider-display" id="slider-display">'+formatSlider(q,val)+'</div>';
+    h+='<div class="slider-sub">slide to adjust</div>';
+    h+='<input type="range" id="range-input" min="'+q.min+'" max="'+q.max+'" step="'+q.step+'" value="'+val+'">';
+    if(q.ticks){h+='<div class="slider-ticks">';q.ticks.forEach(function(t){h+='<span>'+esc(t)+'</span>';});h+='</div>';}
+  }
+
+  if(q.type==='multi'){
+    var cur=answers[q.id]||[];
+    h+='<div class="multi-hint">Select all that apply</div>';
+    h+='<div class="opt-list">';
+    q.options.forEach(function(o){
+      var sel=cur.indexOf(o.id)>=0;
+      h+='<div class="opt-card'+(sel?' sel-teal':'')+'" data-id="'+esc(o.id)+'">';
+      h+='<div class="opt-icon">'+o.icon+'</div>';
+      h+='<div class="opt-text"><div class="opt-label">'+esc(o.label)+'</div>';
+      if(o.sub) h+='<div class="opt-sub">'+esc(o.sub)+'</div>';
+      h+='</div><div class="opt-check" style="'+(sel?'background:var(--teal);border-color:var(--teal)':'')+'"><div class="check-dot" style="display:'+(sel?'block':'none')+'"></div></div></div>';
+    });
+    h+='</div>';
+  }
+  return h;
+}
+
+// ── CALCULATIONS ──────────────────────────────────────────────────────────
+function calcResults(){
+  var a = answers;
+  var income = a.income || 5000;
+  var incomeYrs = a.income_years || 20;
+  var debt = a.debt_total || 20000;
+  var mortgage = a.mortgage || 400000;
+  var numKids = a.num_children==='None'?0:a.num_children==='1 child'?1:a.num_children==='2 children'?2:a.num_children==='3 children'?3:4;
+  var edCost = numKids>0?(a.education_cost||80000):0;
+  var funeral = 15000;
+
+  // Existing life coverage bucket
+  var existingLife = a.existing_life==='Under $250K'?125000:a.existing_life==='$250K–$500K'?375000:a.existing_life==='$500K–$1M'?750000:a.existing_life==='Over $1M'?1000000:0;
+
+  // DIME+S
+  var D = debt;
+  var I = income * 12 * incomeYrs * 0.70; // 70% replacement
+  var M = mortgage;
+  var E = numKids * edCost;
+  var S = funeral;
+  var lifeGross = D+I+M+E+S;
+  var lifeGap = Math.max(0, lifeGross - existingLife);
+
+  // Age-based term suggestion
+  var ageStr = a.age||'30–39';
+  var ageNum = ageStr==='Under 30'?28:ageStr==='30–39'?35:ageStr==='40–49'?45:ageStr==='50–59'?55:65;
+  var termOpts=[10,15,20,25,30];
+  var suggestedTerm=termOpts.find(function(t){return t>=incomeYrs;})||30;
+
+  // CI
+  var ciMonths = a.ci_recovery==='3 months'?3:a.ci_recovery==='12 months'?12:a.ci_recovery==='24+ months'?24:6;
+  var ciMedical = a.ci_medical_costs||15000;
+  var ciFixed = (a.ci_monthly_fixed||3000)*ciMonths;
+  var ciIncomeLost = income*ciMonths;
+  var ciBuffers = a.emergency_fund||5000;
+  var ciHasCov = a.existing_ci==='Yes — personal policy'?0.8:a.existing_ci==='Some through work'?0.4:0;
+  var ciGross = ciIncomeLost+ciMedical+ciFixed;
+  var ciNet = Math.max(0, ciGross - ciBuffers);
+  var ciRec = Math.round(ciNet * (1-ciHasCov) / 25000) * 25000;
+
+  // Disability
+  var disOblig = a.dis_monthly_obligations||3500;
+  var hasGroupLTD = a.dis_group==='Yes — LTD included';
+  var hasSTD = a.dis_group==='Short-term only';
+  var groupDI = hasGroupLTD?(income*0.6):0; // assume 60% group
+  var otherDI = 0;
+  var disGap = Math.max(0, income - groupDI - otherDI);
+  var disRec = Math.max(disGap, Math.max(0,disOblig-groupDI));
+  disRec = Math.min(disRec, income*0.85); // insurer cap
+  var elimDays = a.elim_period==='Less than 1 month'?30:a.elim_period==='1–3 months'?90:a.elim_period==='3–6 months'?120:180;
+  var defLabel = a.dis_def||'Own Occupation';
+
+  return {
+    income:income, incomeYrs:incomeYrs, numKids:numKids, ageNum:ageNum,
+    D:D, I:I, M:M, E:E, S:S, lifeGross:lifeGross, lifeGap:lifeGap, existingLife:existingLife, suggestedTerm:suggestedTerm,
+    ciMonths:ciMonths, ciIncomeLost:ciIncomeLost, ciMedical:ciMedical, ciFixed:ciFixed, ciBuffers:ciBuffers, ciGross:ciGross, ciNet:ciNet, ciRec:ciRec,
+    disOblig:disOblig, groupDI:groupDI, disGap:disGap, disRec:disRec, elimDays:elimDays, defLabel:defLabel,
+    hasGroupLTD:hasGroupLTD
+  };
+}
+
+// ── RESULTS HTML ──────────────────────────────────────────────────────────
+function showResults(){
+  var R = calcResults();
+  RESULTS = R;
+
+  var insights = [];
+  if(R.numKids>0&&R.E>0) insights.push({type:'gold',icon:'🎓',title:'Education gap covered',body:'Life coverage includes '+fmt(R.E)+' for '+R.numKids+' child'+(R.numKids!==1?'ren':'')+' to complete post-secondary — even if you\'re not here to pay for it.'});
+  if(R.lifeGross>1000000) insights.push({type:'teal',icon:'📋',title:'Coverage over $1M',body:'Policies at this level are common for families with mortgages and children. A healthy applicant can typically secure $1M–$2M in term coverage. Medical underwriting will apply.'});
+  if(!R.hasGroupLTD) insights.push({type:'red',icon:'⚠️',title:'No group disability detected',body:'Without employer LTD, your entire income is unprotected if you cannot work. CPP Disability averages ~$1,100/mo and has a very high denial rate. Personal DI is essential.'});
+  if(R.ciBuffers<R.disOblig*3) insights.push({type:'purp',icon:'🌱',title:'Emergency fund check',body:'Your savings cover less than 3 months of fixed obligations. Consider building to '+fmt(R.disOblig*3)+' before reducing any insurance coverage.'});
+  if(answers.health==='Poor'||answers.health==='Fair') insights.push({type:'red',icon:'❤️',title:'Health history matters',body:'Some conditions affect insurability or premiums. A licensed advisor can run informal inquiries with multiple insurers to find the best options for your situation before you formally apply.'});
+  if(R.lifeGap===0&&R.existingLife>0) insights.push({type:'grn',icon:'✅',title:'Life insurance well-covered',body:'Your existing coverage appears to meet your estimated need. Worth reviewing annually as your mortgage and family situation changes.'});
+
+  var insightHtml = insights.map(function(ins){
+    return '<div class="insight ins-'+ins.type+'"><span class="i-icon">'+ins.icon+'</span><div class="i-text"><div class="i-title">'+esc(ins.title)+'</div>'+esc(ins.body)+'</div></div>';
+  }).join('');
+
+  var html =
+    '<div class="result-hero">' +
+      '<div class="result-icon">📊</div>' +
+      '<div class="result-title">Your Coverage Summary</div>' +
+      '<div class="result-sub">Based on your answers, here are your estimated insurance needs across three types of coverage.</div>' +
+    '</div>' +
+
+    // THREE COVERAGE BOXES
+    '<div class="cov-box cov-life">' +
+      '<div class="cov-box-lbl">Life Insurance Need</div>' +
+      '<div class="cov-box-val">'+fmt(R.lifeGap)+'</div>' +
+      '<div class="cov-box-sub">'+suggestedTermLabel(R)+' · net of existing coverage</div>' +
+    '</div>' +
+    '<div class="cov-box cov-ci">' +
+      '<div class="cov-box-lbl">Critical Illness Need</div>' +
+      '<div class="cov-box-val">'+fmt(R.ciRec)+'</div>' +
+      '<div class="cov-box-sub">Tax-free lump sum · based on '+R.ciMonths+'-month recovery</div>' +
+    '</div>' +
+    '<div class="cov-box cov-dis">' +
+      '<div class="cov-box-lbl">Disability Benefit Needed</div>' +
+      '<div class="cov-box-val">'+fmt(R.disRec)+'/mo</div>' +
+      '<div class="cov-box-sub">'+esc(R.defLabel)+' definition · additional beyond existing</div>' +
+    '</div>' +
+
+    // LIFE DIME BREAKDOWN
+    '<div class="r-card" style="border-left:3px solid var(--gold)">' +
+      '<div class="r-card-title">Life Insurance — DIME Breakdown</div>' +
+      '<div class="r-row"><div class="r-lbl"><strong>D</strong> Debt<div class="r-lbl-sub">Credit cards, loans, LOC</div></div><div class="r-val gold">'+fmt(R.D)+'</div></div>' +
+      '<div class="r-row"><div class="r-lbl"><strong>I</strong> Income Replacement<div class="r-lbl-sub">70% of '+fmt(R.income)+'/mo × '+R.incomeYrs+' years</div></div><div class="r-val gold">'+fmt(R.I)+'</div></div>' +
+      '<div class="r-row"><div class="r-lbl"><strong>M</strong> Mortgage<div class="r-lbl-sub">Remaining balance</div></div><div class="r-val gold">'+fmt(R.M)+'</div></div>' +
+      '<div class="r-row"><div class="r-lbl"><strong>E</strong> Education<div class="r-lbl-sub">'+R.numKids+' child'+(R.numKids!==1?'ren':'')+' × '+fmt(answers.education_cost||80000)+'</div></div><div class="r-val gold">'+fmt(R.E)+'</div></div>' +
+      '<div class="r-row"><div class="r-lbl"><strong>S</strong> Final Expenses<div class="r-lbl-sub">Funeral & estate costs</div></div><div class="r-val gold">'+fmt(R.S)+'</div></div>' +
+      '<div class="r-row" style="background:var(--goldbg);margin:8px -18px -18px;padding:12px 18px;border-radius:0 0 10px 10px;">' +
+        '<div class="r-lbl" style="font-weight:700">Total Need</div><div class="r-val gold" style="font-size:16px">'+fmt(R.lifeGross)+'</div>' +
+      '</div>' +
+    '</div>' +
+
+    // CI BREAKDOWN
+    '<div class="r-card" style="border-left:3px solid var(--red)">' +
+      '<div class="r-card-title">Critical Illness — Exposure Breakdown</div>' +
+      '<div class="r-row"><div class="r-lbl">Income lost during recovery<div class="r-lbl-sub">'+fmt(R.income)+'/mo × '+R.ciMonths+' months</div></div><div class="r-val red">'+fmt(R.ciIncomeLost)+'</div></div>' +
+      '<div class="r-row"><div class="r-lbl">Out-of-pocket medical costs</div><div class="r-val red">'+fmt(R.ciMedical)+'</div></div>' +
+      '<div class="r-row"><div class="r-lbl">Fixed obligations during recovery<div class="r-lbl-sub">'+fmt(answers.ci_monthly_fixed||3000)+'/mo × '+R.ciMonths+' months</div></div><div class="r-val red">'+fmt(R.ciFixed)+'</div></div>' +
+      '<div class="r-row"><div class="r-lbl">Less: Emergency savings buffer</div><div class="r-val grn">('+fmt(R.ciBuffers)+')</div></div>' +
+      '<div class="r-row" style="background:var(--redbg);margin:8px -18px -18px;padding:12px 18px;border-radius:0 0 10px 10px;">' +
+        '<div class="r-lbl" style="font-weight:700">Recommended CI Coverage</div><div class="r-val red" style="font-size:16px">'+fmt(R.ciRec)+'</div>' +
+      '</div>' +
+    '</div>' +
+
+    // DI BREAKDOWN
+    '<div class="r-card" style="border-left:3px solid var(--teal)">' +
+      '<div class="r-card-title">Disability — Monthly Benefit Analysis</div>' +
+      '<div class="r-row"><div class="r-lbl">Monthly take-home income</div><div class="r-val teal">'+fmt(R.income)+'</div></div>' +
+      '<div class="r-row"><div class="r-lbl">Existing group DI benefit<div class="r-lbl-sub">'+(R.hasGroupLTD?'Est. 60% of gross — may be taxable':'No group LTD detected')+'</div></div><div class="r-val grn">'+(R.groupDI>0?fmt(R.groupDI):'$0')+'</div></div>' +
+      '<div class="r-row"><div class="r-lbl">Monthly obligations to cover</div><div class="r-val red">'+fmt(R.disOblig)+'</div></div>' +
+      '<div class="r-row"><div class="r-lbl">Elimination period<div class="r-lbl-sub">Wait before benefits begin</div></div><div class="r-val teal">'+R.elimDays+' days</div></div>' +
+      '<div class="r-row" style="background:var(--tealbg);margin:8px -18px -18px;padding:12px 18px;border-radius:0 0 10px 10px;">' +
+        '<div class="r-lbl" style="font-weight:700">Recommended Monthly Benefit</div><div class="r-val teal" style="font-size:16px">'+fmt(R.disRec)+'/mo</div>' +
+      '</div>' +
+    '</div>' +
+
+    // INSIGHTS
+    (insightHtml ? '<div style="margin-bottom:14px"><div style="font-family:\'JetBrains Mono\',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--txt3);margin-bottom:10px;font-weight:500">Key Observations</div>'+insightHtml+'</div>' : '') +
+
+    // EXPORT
+    '<div class="export-row no-print">' +
+      '<button class="btn-export btn-pdf" onclick="doPDF()">' +
+        '<span class="btn-export-icon">📄</span>' +
+        '<span class="btn-export-label">Save as PDF</span>' +
+        '<span class="btn-export-sub">Print or save to files</span>' +
+      '</button>' +
+      '<button class="btn-export btn-email" onclick="doEmail()">' +
+        '<span class="btn-export-icon">✉️</span>' +
+        '<span class="btn-export-label">Email to Kyle</span>' +
+        '<span class="btn-export-sub">Opens your mail app</span>' +
+      '</button>' +
+    '</div>' +
+
+    // CTA
+    '<div class="cta-card no-print">' +
+      '<div class="cta-h3">Ready to get covered?</div>' +
+      '<p class="cta-p">These numbers give us a clear starting point. A 20-minute call is all it takes to turn this into a real plan — and get you quotes from multiple insurers.</p>' +
+      '<button class="btn-cta" onclick="doEmail()">Book a Free 20-Minute Call</button>' +
+      '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.55);margin-top:12px">Get my lessons, not my scars. — Kyle | Eau Claire Partners</div>' +
+    '</div>' +
+
+    // DISCLAIMER
+    '<div class="disclaimer">' +
+      '<div class="disclaimer-title">Important Disclosures</div>' +
+      '<div class="disclaimer-text">' +
+        '<p><strong>Not insurance advice.</strong> This summary is generated for educational and informational purposes only. It does not constitute a formal insurance needs analysis, a binding offer of insurance, or personalized financial advice of any kind.</p>' +
+        '<p><strong>No advisor-client relationship.</strong> Completing this tool does not create an advisor-client relationship with Eau Claire Partners. Coverage suitability requires a formal discovery process with a licensed advisor.</p>' +
+        '<p><strong>Estimates only.</strong> All figures are approximations based solely on the values you entered. Actual coverage needs, premiums, and eligibility depend on your full financial picture, health history, and insurer underwriting criteria.</p>' +
+        '<p><strong>Privacy.</strong> All data entered runs entirely within your browser. Nothing is transmitted to or stored by Eau Claire Partners through this tool.</p>' +
+        '<p>Eau Claire Partners · Licensed across all Canadian provinces · For illustration purposes only.</p>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="footer-note">Eau Claire Partners · Licensed across all Canadian provinces<br>This tool is for educational purposes only and does not constitute insurance or financial advice.</div>';
+
+  document.getElementById('result-body').innerHTML = html;
+  showScreen('screen-result');
+}
+
+function suggestedTermLabel(R){
+  return R.suggestedTerm+'-year term suggested';
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────
+function buildEmailText(){
+  var R = RESULTS;
+  var date = new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'});
+  var lines = [];
+  lines.push('INSURANCE NEEDS DISCOVERY SUMMARY');
+  lines.push('Eau Claire Partners · '+date);
+  lines.push('');
+  lines.push('── ABOUT ──────────────────────────');
+  if(answers.situation) lines.push('Household: '+answers.situation);
+  if(answers.age) lines.push('Age range: '+answers.age);
+  if(answers.province) lines.push('Province: '+answers.province);
+  if(answers.employment) lines.push('Employment: '+answers.employment);
+  if(answers.health) lines.push('Health: '+answers.health);
+  lines.push('');
+  lines.push('── COVERAGE RECOMMENDATIONS ───────');
+  lines.push('Life Insurance Need:       '+fmt(R.lifeGap)+' ('+R.suggestedTerm+'-year term suggested)');
+  lines.push('Critical Illness Need:     '+fmt(R.ciRec)+' (lump sum, tax-free)');
+  lines.push('Disability Benefit Needed: '+fmt(R.disRec)+'/month ('+R.defLabel+')');
+  lines.push('');
+  lines.push('── LIFE INSURANCE — DIME ──────────');
+  lines.push('D — Debt:              '+fmt(R.D));
+  lines.push('I — Income (70% × '+R.incomeYrs+' yrs): '+fmt(R.I));
+  lines.push('M — Mortgage:          '+fmt(R.M));
+  lines.push('E — Education:         '+fmt(R.E)+' ('+R.numKids+' child'+(R.numKids!==1?'ren':'')+')');
+  lines.push('S — Final Expenses:    '+fmt(R.S));
+  lines.push('Total Need:            '+fmt(R.lifeGross));
+  lines.push('Less Existing Coverage:'+fmt(R.existingLife));
+  lines.push('Coverage Gap:          '+fmt(R.lifeGap));
+  lines.push('');
+  lines.push('── CRITICAL ILLNESS ───────────────');
+  lines.push('Recovery assumed: '+R.ciMonths+' months');
+  lines.push('Income lost:      '+fmt(R.ciIncomeLost));
+  lines.push('Medical costs:    '+fmt(R.ciMedical));
+  lines.push('Fixed costs:      '+fmt(R.ciFixed));
+  lines.push('Buffers:         ('+fmt(R.ciBuffers)+')');
+  lines.push('Recommended CI:  '+fmt(R.ciRec));
+  lines.push('');
+  lines.push('── DISABILITY ─────────────────────');
+  lines.push('Monthly income:    '+fmt(R.income));
+  lines.push('Group DI benefit:  '+fmt(R.groupDI));
+  lines.push('Monthly gap:       '+fmt(R.disGap));
+  lines.push('Recommended DI:    '+fmt(R.disRec)+'/month');
+  lines.push('Elimination period:'+R.elimDays+' days');
+  lines.push('Definition:        '+R.defLabel);
+  lines.push('');
+  lines.push('──────────────────────────────────');
+  lines.push('IMPORTANT: This summary is for educational purposes only and does not constitute insurance advice or a binding offer of coverage. Coverage is subject to insurer underwriting and approval. Eau Claire Partners — licensed across all Canadian provinces.');
+  return lines.join('\n');
+}
+
+function doEmail(){
+  var subject = 'My Insurance Discovery Results — Eau Claire Partners';
+  var body = buildEmailText();
+  window.location.href = 'mailto:kyle@eauclairepartners.ca?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+
+function doPDF(){
+  var exportRow = document.querySelector('.export-row');
+  var noPrints = document.querySelectorAll('.no-print');
+  if(exportRow) exportRow.style.display='none';
+  noPrints.forEach(function(el){ el.style.display='none'; });
+  window.print();
+  setTimeout(function(){
+    if(exportRow) exportRow.style.display='';
+    noPrints.forEach(function(el){ el.style.display=''; });
+  },1000);
+}
+</script>
+</body>
+</html>
